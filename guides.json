@@ -1,0 +1,64 @@
+{
+  "note": "One entry per free guide. The bonuses page (session 2) lists these. Files live in guides/.",
+  "guides": [
+    {
+      "id": "starting-point-checklist",
+      "name": "Starting-point checklist",
+      "line": "Five questions to answer before your first gym day, with space for your day-1 record.",
+      "step": 0,
+      "page": "step-0.html",
+      "pdf": "guides/starting-point-checklist.pdf",
+      "png": [
+        "guides/starting-point-checklist.png"
+      ],
+      "pages": 1,
+      "added": "2026-12-12"
+    },
+    {
+      "id": "the-rebuild-month-1-workout-plan",
+      "name": "The Rebuild: Month 1 workout plan",
+      "line": "My Month 1 training: 4 days a week, with an easy version of every exercise.",
+      "section": "rebuild",
+      "month": 1,
+      "pdf": "guides/the-rebuild-month-1-workout-plan.pdf",
+      "png": [
+        "guides/the-rebuild-month-1-workout-plan-page-1.png",
+        "guides/the-rebuild-month-1-workout-plan-page-2.png",
+        "guides/the-rebuild-month-1-workout-plan-page-3.png"
+      ],
+      "added": "",
+      "pages": 3,
+      "page": "rebuild.html#month-1"
+    },
+    {
+      "id": "the-rebuild-month-1-diet-plan",
+      "name": "The Rebuild: Month 1 diet plan",
+      "line": "My Month 1 food: 2,900 kcal and 147 g protein a day, with swaps for every meal.",
+      "section": "rebuild",
+      "month": 1,
+      "pdf": "guides/the-rebuild-month-1-diet-plan.pdf",
+      "png": [
+        "guides/the-rebuild-month-1-diet-plan-page-1.png",
+        "guides/the-rebuild-month-1-diet-plan-page-2.png"
+      ],
+      "added": "",
+      "pages": 2,
+      "page": "rebuild.html#month-1"
+    },
+    {
+      "id": "the-rebuild-phase-1-workout-plan",
+      "name": "The Rebuild: Phase 1 workout plan (months 1 to 4)",
+      "line": "Phase 1 training: 4 days a week for 16 weeks.",
+      "section": "rebuild",
+      "month": 2,
+      "pdf": "guides/the-rebuild-phase-1-workout-plan.pdf",
+      "png": [
+        "guides/the-rebuild-phase-1-workout-plan-page-1.png",
+        "guides/the-rebuild-phase-1-workout-plan-page-2.png"
+      ],
+      "added": "",
+      "pages": 2,
+      "page": "rebuild.html#month-2"
+    }
+  ]
+}
