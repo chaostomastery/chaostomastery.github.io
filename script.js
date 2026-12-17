@@ -180,36 +180,54 @@ function rebuildNow(today) {
     lots:  { max: 5, who: "someone with a year or more of training" }
   };
 
+  // Health follow-up: what to take to the doctor. Education only.
+  var SP_COND = {
+    injury: { label: "Injury or joint pain (back, knee, shoulder...)", tip: "Injury or joint pain: ask your doctor or a physio which moves to avoid. Start light, and stop any move that makes the pain sharper." },
+    heart:  { label: "Heart problem or high blood pressure", tip: "Heart or blood pressure: get cleared first, and ask your doctor how hard you can push in a workout." },
+    sugar:  { label: "Diabetes or high sugar", tip: "Diabetes: ask your doctor how to time food and medicine around your workouts." },
+    breath: { label: "Asthma or a breathing problem", tip: "Asthma or breathing: ask your doctor about your inhaler plan, and warm up slowly." },
+    surgery:{ label: "Surgery in the last 6 months", tip: "Recent surgery: wait for your doctor's OK before you lift anything heavy." },
+    other:  { label: "Something else, or a doctor told me to be careful", tip: "Show this card to your doctor and ask what to avoid for now." }
+  };
+  window.SYK.conditions = SP_COND;
+
   function spPlan(i) {
     var ratio = i.waist / i.h;
     var bmi = i.w / Math.pow(i.h / 100, 2);
-    var goal, line, doctorRatio = false;
-    if (ratio >= 0.6)       { goal = "Lose fat";           line = "Lift and eat a little less."; doctorRatio = true; }
-    else if (ratio >= 0.5)  { goal = "Lose fat";           line = "Lift and eat a little less."; }
-    else if (bmi < 18.5)    { goal = "Gain muscle";        line = "Lift and eat a little more."; }
-    else if (ratio < 0.45)  { goal = "Gain muscle";        line = "Lift and eat a little more."; }
-    else                    { goal = "Get fit and strong"; line = "Build muscle and keep your weight about the same."; }
+    var goal, kind, doctorRatio = false;
+    if (ratio >= 0.6)       { goal = "Lose fat"; kind = "lose"; doctorRatio = true; }
+    else if (ratio >= 0.5)  { goal = "Lose fat"; kind = "lose"; }
+    else if (bmi < 18.5)    { goal = "Gain muscle"; kind = "gain"; }
+    else if (ratio < 0.45)  { goal = "Gain muscle"; kind = "gain"; }
+    else                    { goal = "Get fit and strong"; kind = "fit"; }
     var doctor = !!i.health || doctorRatio;
 
+    // Days: 2 -> fine start; 3 -> Mon Wed Fri; 4 -> Mon Tue Thu Fri; 5+ -> start with 3.
+    // 3 days is the entry point, not a limit: experience lets people start with more.
     var exp = SP_EXP[i.exp] ? i.exp : "never";
     var wanted = Math.min(Math.max(i.days, 2), 5);
     var start = Math.min(wanted, SP_EXP[exp].max);
-    var capNote = "";
+    var note = "";
     if (start < wanted) {
-      capNote = "You asked for " + (wanted === 5 ? "5 or more" : wanted) + " days. As " + SP_EXP[exp].who + ", start with " + start +
+      note = "You asked for " + (wanted === 5 ? "5 or more" : wanted) + " days. As " + SP_EXP[exp].who + ", start with " + start +
         " for the first month, then add a day if you feel fine.";
     }
     if (doctor && start > 3) {
       start = 3;
-      capNote = "Once your doctor says it is fine, start with 3 days. Add more later if you feel fine.";
+      note = "Once your doctor says it is fine, start with 3 days. Add more later if you feel fine.";
     }
-    var note = capNote;
     if (!note && start === 2) note = "A fine start. Aim for 3 days when you can.";
     if (!note && start >= 4) note = "Your experience supports " + start + " days. Keep at least 2 full rest days a week.";
-    var days = { list: SP_DAY_LISTS[start], count: start, note: note };
+
+    var line;
+    if (kind === "lose") line = "Lift " + start + " days a week and eat a little less.";
+    else if (kind === "gain") line = "Lift and eat a little more.";
+    else line = "Build muscle and keep your weight about the same.";
+
+    var conds = (i.conds || []).filter(function (c) { return SP_COND[c]; });
     return {
-      goal: goal, line: line, days: days, ratio: ratio, bmi: bmi,
-      doctor: doctor, doctorRatio: doctorRatio, doctorHealth: !!i.health
+      goal: goal, kind: kind, line: line, days: { list: SP_DAY_LISTS[start], count: start, note: note },
+      doctor: doctor, doctorRatio: doctorRatio, doctorHealth: !!i.health, conds: conds
     };
   }
   window.SYK.plan = spPlan;
@@ -268,8 +286,8 @@ function rebuildNow(today) {
       var dl = el("dl", "sp-card__rows");
       var row = function (k, v) { var d = el("div"); d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, v)); dl.appendChild(d); };
       row("Days", p.days.list);
-      row("Day 1 \u00b7 " + nice(day1), num(s.w) + " kg \u00b7 waist " + num(s.waist) + " cm");
-      row("Waist \u00f7 height", p.ratio.toFixed(2) + " \u00b7 aim under 0.50");
+      row("Day 1", num(s.w) + " kg, waist " + num(s.waist) + " cm");
+      if (p.doctor) row("Before day 1", "See a doctor");
       row("Re-check on", nice(due));
       c.appendChild(dl);
       c.appendChild(el("p", "sp-card__foot", "chaostomastery.github.io"));
@@ -279,11 +297,16 @@ function rebuildNow(today) {
     var banner = function (p) {
       var b = el("div", "sp-banner");
       b.setAttribute("role", "note");
-      b.appendChild(el("strong", null, "See a doctor before day 1."));
+      b.appendChild(el("strong", null, p.doctorHealth ? "See a doctor before day 1." : "See a doctor before you start."));
       var why = [];
-      if (p.doctorHealth) why.push("You told us about an injury, pain or a health condition, or a doctor told you to be careful.");
-      if (p.doctorRatio) why.push("Your waist is 0.6 or more of your height.");
-      b.appendChild(el("span", null, " " + why.join(" ") + " Get checked first, then start."));
+      if (p.doctorHealth) why.push("You told us about a health condition, injury or pain.");
+      if (p.doctorRatio) why.push("Your waist is in the high-risk range for your height.");
+      b.appendChild(el("p", null, why.join(" ") + " Get checked first, then start with the plan below."));
+      if (p.conds.length) {
+        var ul = el("ul");
+        p.conds.forEach(function (c) { ul.appendChild(el("li", null, SP_COND[c].tip)); });
+        b.appendChild(ul);
+      }
       return b;
     };
 
@@ -318,7 +341,7 @@ function rebuildNow(today) {
         });
         t.appendChild(tb); wrap.appendChild(t);
         var lc = checks[checks.length - 1];
-        var np = spPlan({ h: s.h, w: lc.w, waist: lc.waist, days: s.days, health: s.health, exp: s.exp });
+        var np = spPlan({ h: s.h, w: lc.w, waist: lc.waist, days: s.days, health: s.health, exp: s.exp, conds: s.conds });
         wrap.appendChild(el("p", "sp-note", "With your latest numbers the tool suggests: " + np.goal.toLowerCase() + ". " + np.line + " Compare your photos too: the mirror and the tape often show change before the scale does."));
       }
 
@@ -353,7 +376,7 @@ function rebuildNow(today) {
         clear(); render(true);
       });
       wrap.appendChild(reset);
-      wrap.appendChild(el("p", "sp-fine", "A rough starting point, not medical advice. Waist-to-height guide from NICE (UK): keep your waist under half your height. If you are unsure, see a doctor."));
+      wrap.appendChild(el("p", "sp-fine", "A rough starting point, not medical advice. Your goal is based on the NICE (UK) waist guide. If you are unsure, see a doctor."));
       out.appendChild(wrap);
       if (focus) wrap.focus();
     };
@@ -373,11 +396,19 @@ function rebuildNow(today) {
       if (!dayEl) bad.push("how many days you can come");
       if (!exEl) bad.push("if you have trained before");
       if (!hlEl) bad.push("the injury and health question");
+      var conds = [].map.call(form.querySelectorAll("input[name=sp-cond]:checked"), function (x) { return x.value; });
+      if (hlEl && hlEl.value === "yes" && !conds.length) bad.push("which health condition you have");
       if (bad.length) { err.textContent = "Check: " + bad.join(", ") + "."; return; }
       err.textContent = "";
-      var state = { v: 1, date: iso(new Date()), h: h, w: w, waist: wa, days: +dayEl.value, exp: exEl.value, health: hlEl.value === "yes", checks: [] };
+      var state = { v: 1, date: iso(new Date()), h: h, w: w, waist: wa, days: +dayEl.value, exp: exEl.value, health: hlEl.value === "yes", conds: hlEl.value === "yes" ? conds : [], checks: [] };
       if (!save(state)) { err.textContent = "Your browser is not letting this page save. Turn off private mode to keep your card."; }
       render(true);
+    });
+
+    // Show the condition list only when the health answer is Yes
+    var condBox = form.querySelector("[data-sp-conds]");
+    form.querySelectorAll("input[name=sp-health]").forEach(function (r) {
+      r.addEventListener("change", function () { condBox.hidden = r.value !== "yes" || !r.checked; });
     });
 
     // keep the form clean when the result is hidden

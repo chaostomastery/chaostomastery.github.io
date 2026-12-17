@@ -75,60 +75,89 @@
     </section>
 
     <!-- ===== 2. TOOL: Find your starting point ===== -->
-    <section class="part tool" id="tool" aria-labelledby="tool-title">
-      <h2 class="part__title" id="tool-title">Find your starting point</h2>
-      <p class="tool__intro">Answer a few quick questions and get a goal, your gym days and a date to check again. Nothing you type leaves your phone.</p>
+    <section class="part" id="tool" aria-labelledby="tool-title">
+      <div class="sp-tool" data-sp>
+        <div class="sp-tool__head">
+          <p class="sp-tool__tag">Free tool</p>
+          <h2 id="tool-title">Find your starting point</h2>
+          <p>Answer 4 quick questions. You get your goal, your gym days and a date to re-check. Nothing you type leaves your phone.</p>
+        </div>
 
-      <div data-sp>
         <form class="sp-form" data-sp-form novalidate>
-          <div class="sp-row sp-row--3">
-            <div class="sp-field">
-              <label for="sp-h">Height (cm)</label>
-              <input id="sp-h" name="sp-h" type="number" inputmode="decimal" step="any" min="120" max="230" required placeholder="170">
-            </div>
-            <div class="sp-field">
-              <label for="sp-w">Weight (kg)</label>
-              <input id="sp-w" name="sp-w" type="number" inputmode="decimal" step="any" min="30" max="250" required placeholder="70">
-            </div>
-            <div class="sp-field">
-              <label for="sp-waist">Waist (cm)</label>
-              <input id="sp-waist" name="sp-waist" type="number" inputmode="decimal" step="any" min="40" max="200" required placeholder="82" aria-describedby="sp-waist-hint">
+          <div class="sp-q">
+            <p class="sp-q__n" aria-hidden="true">1</p>
+            <div>
+              <p class="sp-q__title">Your body</p>
+              <div class="sp-row sp-row--3">
+                <div class="sp-field">
+                  <label for="sp-h">Height (cm)</label>
+                  <input id="sp-h" name="sp-h" type="number" inputmode="decimal" step="any" min="120" max="230" required placeholder="170">
+                </div>
+                <div class="sp-field">
+                  <label for="sp-w">Weight (kg)</label>
+                  <input id="sp-w" name="sp-w" type="number" inputmode="decimal" step="any" min="30" max="250" required placeholder="70">
+                </div>
+                <div class="sp-field">
+                  <label for="sp-waist">Waist (cm)</label>
+                  <input id="sp-waist" name="sp-waist" type="number" inputmode="decimal" step="any" min="40" max="200" required placeholder="82" aria-describedby="sp-waist-hint">
+                </div>
+              </div>
+              <p class="sp-hint" id="sp-waist-hint">Waist: tape at the belly button, breathing out. <a href="#guide">How to measure</a></p>
             </div>
           </div>
-          <p class="sp-hint" id="sp-waist-hint">Measure your waist at the belly button, breathing out. <a href="#guide">How to measure</a></p>
 
-          <fieldset class="sp-choice">
-            <legend>How many days a week do you want to train?</legend>
-            <div class="sp-pills">
-              <label><input type="radio" name="sp-days" value="2"><span>2</span></label>
-              <label><input type="radio" name="sp-days" value="3"><span>3</span></label>
-              <label><input type="radio" name="sp-days" value="4"><span>4</span></label>
-              <label><input type="radio" name="sp-days" value="5"><span>5 or more</span></label>
+          <div class="sp-q" role="group" aria-labelledby="sp-q2">
+            <p class="sp-q__n" aria-hidden="true">2</p>
+            <div>
+              <p class="sp-q__title" id="sp-q2">How many days a week do you want to train?</p>
+              <div class="sp-pills">
+                <label><input type="radio" name="sp-days" value="2"><span>2</span></label>
+                <label><input type="radio" name="sp-days" value="3"><span>3</span></label>
+                <label><input type="radio" name="sp-days" value="4"><span>4</span></label>
+                <label><input type="radio" name="sp-days" value="5"><span>5 or more</span></label>
+              </div>
             </div>
-          </fieldset>
+          </div>
 
-          <fieldset class="sp-choice">
-            <legend>Have you trained with weights before?</legend>
-            <div class="sp-pills">
-              <label><input type="radio" name="sp-exp" value="never"><span>Never</span></label>
-              <label><input type="radio" name="sp-exp" value="some"><span>Under a year</span></label>
-              <label><input type="radio" name="sp-exp" value="lots"><span>A year or more</span></label>
+          <div class="sp-q" role="group" aria-labelledby="sp-q3">
+            <p class="sp-q__n" aria-hidden="true">3</p>
+            <div>
+              <p class="sp-q__title" id="sp-q3">Have you trained with weights before?</p>
+              <div class="sp-pills">
+                <label><input type="radio" name="sp-exp" value="never"><span>Never</span></label>
+                <label><input type="radio" name="sp-exp" value="some"><span>Under a year</span></label>
+                <label><input type="radio" name="sp-exp" value="lots"><span>A year or more</span></label>
+              </div>
+              <p class="sp-hint">More days is not always better. This decides how many days you start with.</p>
             </div>
-            <p class="sp-hint">More days is not always better. Your answer decides how many days to start with.</p>
-          </fieldset>
+          </div>
 
-          <fieldset class="sp-choice">
-            <legend>Any injury, pain or health condition, or has a doctor told you to be careful with exercise?</legend>
-            <div class="sp-pills">
-              <label><input type="radio" name="sp-health" value="no"><span>No</span></label>
-              <label><input type="radio" name="sp-health" value="yes"><span>Yes</span></label>
+          <div class="sp-q" role="group" aria-labelledby="sp-q4">
+            <p class="sp-q__n" aria-hidden="true">4</p>
+            <div>
+              <p class="sp-q__title" id="sp-q4">Any injury, pain or health condition, or has a doctor told you to be careful with exercise?</p>
+              <div class="sp-pills">
+                <label><input type="radio" name="sp-health" value="no"><span>No</span></label>
+                <label><input type="radio" name="sp-health" value="yes"><span>Yes</span></label>
+              </div>
+              <div class="sp-conds" data-sp-conds hidden>
+                <p class="sp-q__sub">Which one? Tick all that apply.</p>
+                <label class="sp-check"><input type="checkbox" name="sp-cond" value="injury"><span>Injury or joint pain (back, knee, shoulder...)</span></label>
+                <label class="sp-check"><input type="checkbox" name="sp-cond" value="heart"><span>Heart problem or high blood pressure</span></label>
+                <label class="sp-check"><input type="checkbox" name="sp-cond" value="sugar"><span>Diabetes or high sugar</span></label>
+                <label class="sp-check"><input type="checkbox" name="sp-cond" value="breath"><span>Asthma or a breathing problem</span></label>
+                <label class="sp-check"><input type="checkbox" name="sp-cond" value="surgery"><span>Surgery in the last 6 months</span></label>
+                <label class="sp-check"><input type="checkbox" name="sp-cond" value="other"><span>Something else, or a doctor told me to be careful</span></label>
+              </div>
             </div>
-          </fieldset>
+          </div>
 
-          <p class="sp-error" role="alert"></p>
-          <button class="btn btn--gold" type="submit">Find my starting point</button>
+          <div class="sp-submit">
+            <p class="sp-error" role="alert"></p>
+            <button class="btn btn--gold" type="submit">Find my starting point</button>
+          </div>
         </form>
-        <div data-sp-out aria-live="polite"></div>
+        <div class="sp-out" data-sp-out aria-live="polite"></div>
       </div>
     </section>
 
@@ -153,12 +182,16 @@
       <h2 class="part__title" id="reels-title">Reels for this step</h2>
       <ul class="reels">
         <li>
-          <span class="reel-title">Before you join a gym, answer these 5 questions</span>
-          <span class="reel-meta todo" data-todo="Instagram link once posted">Link coming soon</span>
+          <span class="reel-title">The Rebuild, Ep 1: restarting from zero, my day-1 numbers</span>
+          <a class="btn btn--dark reel-btn" href="https://www.instagram.com/reel/DgjpAUhSTxz/" target="_blank" rel="noopener">Watch Ep 1 on Instagram</a>
         </li>
         <li>
-          <a class="reel-title" href="https://www.instagram.com/reel/DgjpAUhSTxz/" target="_blank" rel="noopener">The Rebuild, Ep 1: my day-1 numbers</a>
-          <span class="reel-meta">Watch on Instagram</span>
+          <span class="reel-title">The Rebuild, Ep 2: my week 1 plan</span>
+          <a class="btn btn--dark reel-btn" href="https://www.instagram.com/reel/Dg4o8BYysd3/" target="_blank" rel="noopener">Watch Ep 2 on Instagram</a>
+        </li>
+        <li>
+          <span class="reel-title">Before you join a gym, answer these 5 questions</span>
+          <span class="reel-meta todo" data-todo="Instagram link once posted">Coming soon</span>
         </li>
       </ul>
     </section>
