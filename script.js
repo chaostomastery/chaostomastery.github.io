@@ -191,20 +191,36 @@ function rebuildNow(today) {
   };
   window.SYK.conditions = SP_COND;
 
+  // GOAL FINDER. Waist-to-height (NICE, UK) and BMI pick the goal.
+  // Shown to visitors in plain words, never as numbers.
+  var SP_GOALS = [
+    { key: "lose-dr", goal: "Lose fat",            when: "Your waist is high for your height",                      what: "Lose fat, and see a doctor before you start" },
+    { key: "lose",    goal: "Lose fat",            when: "Your waist is above the healthy range",                   what: "Lose fat: lift and eat a little less" },
+    { key: "recomp",  goal: "Recomposition",       when: "Your waist is just above healthy and you are new to lifting", what: "Recomposition: lose a little fat and build muscle together" },
+    { key: "light",   goal: "Gain muscle",         when: "You are light for your height",                           what: "Gain muscle: lift and eat a little more" },
+    { key: "gain",    goal: "Gain muscle",         when: "Your waist is slim for your height",                      what: "Gain muscle: lift and eat a little more" },
+    { key: "fit",     goal: "Get fit and strong",  when: "Your waist is in the healthy range",                      what: "Get fit and strong: build muscle, keep your weight" }
+  ];
+  window.SYK.goals = SP_GOALS;
+  // Fewest days a week for best results, by experience
+  var SP_BEST = { never: 3, some: 3, lots: 4 };
+
   function spPlan(i) {
     var ratio = i.waist / i.h;
     var bmi = i.w / Math.pow(i.h / 100, 2);
-    var goal, kind, doctorRatio = false;
-    if (ratio >= 0.6)       { goal = "Lose fat"; kind = "lose"; doctorRatio = true; }
-    else if (ratio >= 0.5)  { goal = "Lose fat"; kind = "lose"; }
-    else if (bmi < 18.5)    { goal = "Gain muscle"; kind = "gain"; }
-    else if (ratio < 0.45)  { goal = "Gain muscle"; kind = "gain"; }
-    else                    { goal = "Get fit and strong"; kind = "fit"; }
+    var exp = SP_EXP[i.exp] ? i.exp : "never";
+    var newish = exp !== "lots";
+    var key;
+    if (ratio >= 0.6) key = "lose-dr";
+    else if (ratio >= 0.5) key = (ratio < 0.55 && newish) ? "recomp" : "lose";
+    else if (bmi < 18.5) key = "light";
+    else if (ratio < 0.45) key = "gain";
+    else key = "fit";
+    var g = SP_GOALS.filter(function (x) { return x.key === key; })[0];
+    var doctorRatio = key === "lose-dr";
     var doctor = !!i.health || doctorRatio;
 
-    // Days: 2 -> fine start; 3 -> Mon Wed Fri; 4 -> Mon Tue Thu Fri; 5+ -> start with 3.
-    // 3 days is the entry point, not a limit: experience lets people start with more.
-    var exp = SP_EXP[i.exp] ? i.exp : "never";
+    // Days: the visitor's choice; experience sets the most to START with.
     var wanted = Math.min(Math.max(i.days, 2), 5);
     var start = Math.min(wanted, SP_EXP[exp].max);
     var note = "";
@@ -216,17 +232,26 @@ function rebuildNow(today) {
       start = 3;
       note = "Once your doctor says it is fine, start with 3 days. Add more later if you feel fine.";
     }
-    if (!note && start === 2) note = "A fine start. Aim for 3 days when you can.";
-    if (!note && start >= 4) note = "Your experience supports " + start + " days. Keep at least 2 full rest days a week.";
+    var best = SP_BEST[exp];
+    var bestNote;
+    if (start < best) {
+      bestNote = start + " days will keep you moving, but for best results " + SP_EXP[exp].who.replace(/^(a|someone)/, function (m) { return m === "a" ? "a" : "someone"; }) +
+        " needs at least " + best + " days a week. Add a day as soon as your week allows.";
+      bestNote = bestNote.charAt(0).toUpperCase() + bestNote.slice(1);
+    } else if (!note) {
+      bestNote = start === best ? "That is the right number for best results at your level." : "Keep at least 2 full rest days a week.";
+    }
 
     var line;
-    if (kind === "lose") line = "Lift " + start + " days a week and eat a little less.";
-    else if (kind === "gain") line = "Lift and eat a little more.";
+    if (key === "lose" || key === "lose-dr") line = "Lift " + start + " days a week and eat a little less.";
+    else if (key === "recomp") line = "Lift " + start + " days a week, eat about the same, protein at every meal. Your waist goes down while your muscle goes up.";
+    else if (key === "light" || key === "gain") line = "Lift and eat a little more.";
     else line = "Build muscle and keep your weight about the same.";
 
     var conds = (i.conds || []).filter(function (c) { return SP_COND[c]; });
     return {
-      goal: goal, kind: kind, line: line, days: { list: SP_DAY_LISTS[start], count: start, note: note },
+      goal: g.goal, key: key, why: g.when, line: line,
+      days: { list: SP_DAY_LISTS[start], count: start, note: note, best: best, bestNote: bestNote },
       doctor: doctor, doctorRatio: doctorRatio, doctorHealth: !!i.health, conds: conds
     };
   }
@@ -282,10 +307,12 @@ function rebuildNow(today) {
       var c = el("div", "sp-card");
       c.appendChild(el("p", "sp-card__label", "Your starting point"));
       c.appendChild(el("p", "sp-card__goal", p.goal));
+      c.appendChild(el("p", "sp-card__why", "Why: " + p.why.charAt(0).toLowerCase() + p.why.slice(1) + "."));
       c.appendChild(el("p", "sp-card__line", p.line));
       var dl = el("dl", "sp-card__rows");
       var row = function (k, v) { var d = el("div"); d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, v)); dl.appendChild(d); };
       row("Days", p.days.list);
+      row("Best results", "At least " + p.days.best + " days a week");
       row("Day 1", num(s.w) + " kg, waist " + num(s.waist) + " cm");
       if (p.doctor) row("Before day 1", "See a doctor");
       row("Re-check on", nice(due));
@@ -321,6 +348,22 @@ function rebuildNow(today) {
       if (p.doctor) wrap.appendChild(banner(p));
       wrap.appendChild(card(s));
       if (p.days.note) wrap.appendChild(el("p", "sp-note", p.days.note));
+      if (p.days.bestNote) wrap.appendChild(el("p", "sp-note sp-note--best", p.days.bestNote));
+
+      // Goal finder: every goal, with theirs marked
+      var gf = el("div", "sp-finder");
+      gf.appendChild(el("h3", null, "How we found your goal"));
+      gf.appendChild(el("p", "sp-note", "Your waist compared to your height is the best simple sign of where to start. Here is every result the goal finder can give:"));
+      var ol = el("ul", "sp-finder__list");
+      SP_GOALS.forEach(function (x) {
+        var li = el("li", x.key === p.key ? "is-you" : "");
+        li.appendChild(el("span", "sp-finder__when", x.when));
+        li.appendChild(el("span", "sp-finder__what", x.what));
+        if (x.key === p.key) li.appendChild(el("span", "sp-finder__you", "You"));
+        ol.appendChild(li);
+      });
+      gf.appendChild(ol);
+      wrap.appendChild(gf);
       wrap.appendChild(el("p", "sp-note", "Screenshot this card to keep it. It is saved on this phone only."));
 
       // Check-ins (day 30, 60, 90 ...)
