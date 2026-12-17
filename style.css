@@ -565,3 +565,65 @@ a.now__value:hover { color: var(--gold); }
 .footer-nav a { text-decoration: none; color: var(--muted-dark); }
 .footer-nav a:hover { color: var(--gold); }
 .copyright { font-size: var(--fs-xs); color: rgba(246,242,234,.5); border-top: 1px solid var(--line-dark); padding-top: 1.2rem; margin: 0; }
+
+/* =====================================================================
+   STEP 0 TOOL: "Find your starting point" (step-0.html)
+   ===================================================================== */
+.todo-list .item-text small a, .tool a { color: var(--gold-ink); }
+.tool__intro { color: var(--room); max-width: 46ch; margin-bottom: 1.4rem; }
+
+.sp-form { display: grid; gap: 1.1rem; }
+.sp-row { display: grid; gap: .8rem; grid-template-columns: 1fr 1fr; }
+.sp-row--3 { grid-template-columns: 1fr 1fr 1fr; }
+.sp-field label, .sp-choice legend { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: .35rem; }
+.sp-field input {
+  width: 100%; font: inherit; font-size: 1.125rem; /* 18px: no zoom on phones */
+  padding: .75rem .8rem; border: 1.5px solid rgba(57,61,61,.35); border-radius: var(--radius-sm);
+  background: #fff; color: var(--dark); min-height: 3rem;
+}
+.sp-field input:focus-visible { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--dark); }
+.sp-hint { font-size: var(--fs-xs); color: var(--room); margin: -.4rem 0 0; }
+.sp-choice { border: 0; padding: 0; margin: 0; min-width: 0; }
+.sp-choice legend { padding: 0; line-height: 1.35; }
+.sp-pills { display: flex; flex-wrap: wrap; gap: .5rem; }
+.sp-pills label { position: relative; }
+.sp-pills input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.sp-pills span {
+  display: inline-grid; place-items: center; min-width: 3.4rem; min-height: 3rem; padding: 0 1.1rem;
+  border: 1.5px solid rgba(57,61,61,.35); border-radius: 999px; background: #fff; font-weight: 600;
+}
+.sp-pills input:checked + span { background: var(--dark); color: var(--ivory); border-color: var(--dark); }
+.sp-pills input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.sp-error { min-height: 1.2em; margin: 0; color: #9B2C2C; font-size: var(--fs-sm); font-weight: 600; }
+.sp-error:empty { min-height: 0; }
+
+.sp-result { display: grid; gap: 1rem; outline: none; }
+.sp-banner {
+  border: 1.5px solid var(--gold-ink); background: rgba(226,180,60,.22); border-radius: var(--radius-sm);
+  padding: .9rem 1rem; line-height: 1.45;
+}
+.sp-banner strong { font-family: var(--serif); font-size: var(--fs-lg); font-weight: 400; }
+.sp-card {
+  background: var(--dark); color: var(--ivory); border-radius: var(--radius); padding: 1.5rem 1.4rem 1.2rem;
+  border-top: 5px solid var(--gold);
+}
+.sp-card__label { font-size: var(--fs-xs); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin: 0 0 .5rem; }
+.sp-card__goal { font-family: var(--serif); font-size: clamp(2.2rem, 1.6rem + 3vw, 3.2rem); line-height: 1; margin: 0; text-transform: uppercase; color: var(--ivory); }
+.sp-card__line { color: var(--muted-dark); margin: .6rem 0 1.1rem; }
+.sp-card__rows { margin: 0; }
+.sp-card__rows > div { display: grid; grid-template-columns: 7.2rem 1fr; gap: .8rem; padding: .65rem 0; border-top: 1px solid var(--line-dark); }
+.sp-card__rows dt { font-size: var(--fs-sm); color: var(--muted-dark); }
+.sp-card__rows dd { margin: 0; font-weight: 600; }
+.sp-card__foot { margin: .9rem 0 0; font-size: var(--fs-xs); color: var(--gold); letter-spacing: .08em; }
+.sp-note { font-size: var(--fs-sm); color: var(--room); margin: 0; max-width: 52ch; }
+.sp-fine { font-size: var(--fs-xs); color: var(--room); margin: 0; max-width: 60ch; }
+.sp-reset { justify-self: start; }
+.sp-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.sp-table caption { text-align: left; font-weight: 600; padding-bottom: .4rem; }
+.sp-table th, .sp-table td { text-align: left; padding: .5rem .4rem; border-top: 1px solid var(--line); font-weight: 400; }
+.sp-table thead th { font-size: var(--fs-xs); color: var(--room); border-top: 0; }
+.sp-table tbody th { font-weight: 600; }
+.sp-checkin { padding: 1.2rem; border: 1.5px solid var(--gold); border-radius: var(--radius); background: var(--paper); }
+.sp-checkin h3 { font-size: var(--fs-xl); margin: 0; }
+@media (max-width: 380px) { .sp-row--3 { grid-template-columns: 1fr 1fr; } .sp-card__rows > div { grid-template-columns: 1fr; gap: .1rem; } }
+[hidden] { display: none !important; }

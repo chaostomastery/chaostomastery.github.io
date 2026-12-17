@@ -2,11 +2,24 @@
   "note": "One entry per free guide. The bonuses page (session 2) lists these. Files live in guides/.",
   "guides": [
     {
+      "id": "day-1-record-guide",
+      "name": "Day-1 record guide",
+      "line": "How to record your weight, waist and 3 photos the same way every time, with a table for day 1, 30, 60 and 90.",
+      "step": 0,
+      "page": "step-0/#guide",
+      "pdf": "guides/day-1-record-guide.pdf",
+      "png": [
+        "guides/day-1-record-guide.png"
+      ],
+      "pages": 1,
+      "added": "2026-12-17"
+    },
+    {
       "id": "starting-point-checklist",
       "name": "Starting-point checklist",
       "line": "Five questions to answer before your first gym day, with space for your day-1 record.",
       "step": 0,
-      "page": "step-0.html",
+      "page": "step-0/",
       "pdf": "guides/starting-point-checklist.pdf",
       "png": [
         "guides/starting-point-checklist.png"
@@ -28,7 +41,7 @@
       ],
       "added": "",
       "pages": 3,
-      "page": "rebuild.html#month-1"
+      "page": "rebuild/#month-1"
     },
     {
       "id": "the-rebuild-month-1-diet-plan",
@@ -43,22 +56,7 @@
       ],
       "added": "",
       "pages": 2,
-      "page": "rebuild.html#month-1"
-    },
-    {
-      "id": "the-rebuild-phase-1-workout-plan",
-      "name": "The Rebuild: Phase 1 workout plan (months 1 to 4)",
-      "line": "Phase 1 training: 4 days a week for 16 weeks.",
-      "section": "rebuild",
-      "month": 2,
-      "pdf": "guides/the-rebuild-phase-1-workout-plan.pdf",
-      "png": [
-        "guides/the-rebuild-phase-1-workout-plan-page-1.png",
-        "guides/the-rebuild-phase-1-workout-plan-page-2.png"
-      ],
-      "added": "",
-      "pages": 2,
-      "page": "rebuild.html#month-2"
+      "page": "rebuild/#month-1"
     }
   ]
 }
