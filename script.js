@@ -350,19 +350,15 @@ function rebuildNow(today) {
       if (p.days.note) wrap.appendChild(el("p", "sp-note", p.days.note));
       if (p.days.bestNote) wrap.appendChild(el("p", "sp-note sp-note--best", p.days.bestNote));
 
-      // Goal finder: every goal, with theirs marked
+      // Goal finder: only their own result, in plain words
       var gf = el("div", "sp-finder");
       gf.appendChild(el("h3", null, "How we found your goal"));
-      gf.appendChild(el("p", "sp-note", "Your waist compared to your height is the best simple sign of where to start. Here is every result the goal finder can give:"));
-      var ol = el("ul", "sp-finder__list");
-      SP_GOALS.forEach(function (x) {
-        var li = el("li", x.key === p.key ? "is-you" : "");
-        li.appendChild(el("span", "sp-finder__when", x.when));
-        li.appendChild(el("span", "sp-finder__what", x.what));
-        if (x.key === p.key) li.appendChild(el("span", "sp-finder__you", "You"));
-        ol.appendChild(li);
-      });
-      gf.appendChild(ol);
+      gf.appendChild(el("p", "sp-note", "We compared your waist to your height. It is the best simple sign of where to start."));
+      var mine = SP_GOALS.filter(function (x) { return x.key === p.key; })[0];
+      var box = el("div", "sp-finder__mine");
+      box.appendChild(el("span", "sp-finder__when", mine.when + (p.key === "light" ? "." : ".")));
+      box.appendChild(el("span", "sp-finder__what", "So your goal is " + p.goal.toLowerCase() + "."));
+      gf.appendChild(box);
       wrap.appendChild(gf);
       wrap.appendChild(el("p", "sp-note", "Screenshot this card to keep it. It is saved on this phone only."));
 
@@ -421,7 +417,11 @@ function rebuildNow(today) {
       wrap.appendChild(reset);
       wrap.appendChild(el("p", "sp-fine", "A rough starting point, not medical advice. Your goal is based on the NICE (UK) waist guide. If you are unsure, see a doctor."));
       out.appendChild(wrap);
-      if (focus) wrap.focus();
+      if (focus) {
+        wrap.focus({ preventScroll: true });
+        var top = wrap.getBoundingClientRect().top + window.pageYOffset - 90;
+        window.scrollTo({ top: Math.max(top, 0), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }
     };
 
     form.addEventListener("submit", function (ev) {

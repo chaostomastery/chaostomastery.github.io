@@ -679,3 +679,6 @@ a.now__value:hover { color: var(--gold); }
 .sp-finder__what { font-weight: 600; color: var(--dark); padding-right: 3rem; }
 .sp-finder__list li.is-you { border-color: var(--dark); background: rgba(226,180,60,.18); color: var(--dark); }
 .sp-finder__you { position: absolute; top: .7rem; right: .7rem; font-size: var(--fs-xs); font-weight: 700; background: var(--dark); color: var(--gold); padding: .15rem .55rem; border-radius: 999px; }
+.sp-finder__mine { display: grid; gap: .3rem; margin-top: .8rem; padding: .9rem 1rem; border: 1.5px solid var(--dark); border-radius: var(--radius-sm); background: rgba(226,180,60,.18); }
+.sp-finder__mine .sp-finder__when { font-size: var(--fs-sm); color: var(--room); }
+.sp-finder__mine .sp-finder__what { padding-right: 0; }
