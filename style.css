@@ -682,3 +682,5 @@ a.now__value:hover { color: var(--gold); }
 .sp-finder__mine { display: grid; gap: .3rem; margin-top: .8rem; padding: .9rem 1rem; border: 1.5px solid var(--dark); border-radius: var(--radius-sm); background: rgba(226,180,60,.18); }
 .sp-finder__mine .sp-finder__when { font-size: var(--fs-sm); color: var(--room); }
 .sp-finder__mine .sp-finder__what { padding-right: 0; }
+.sp-finder__mine .sp-finder__what { font-family: var(--serif); font-weight: 400; font-size: var(--fs-xl); line-height: 1.1; }
+.sp-finder__means { font-size: var(--fs-sm); color: var(--dark); line-height: 1.5; }

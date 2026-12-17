@@ -165,7 +165,7 @@ function rebuildNow(today) {
 
   // ---------------------------------------------------------------
   // FIND YOUR STARTING POINT (Step 0 tool)
-  // Waist-to-height ratio (NICE: keep your waist under half your height)
+  // Waist-to-height ratio (NICE: keep your waist under half your height) and BMI (weight for height)
   // and BMI pick the goal. Nothing typed is sent anywhere: the result is
   // kept only in this visitor's own browser (localStorage).
   // ---------------------------------------------------------------
@@ -193,13 +193,34 @@ function rebuildNow(today) {
 
   // GOAL FINDER. Waist-to-height (NICE, UK) and BMI pick the goal.
   // Shown to visitors in plain words, never as numbers.
+  // Goals in plain words. The eating direction follows the evidence:
+  // fat loss = eat less; recomposition = eat slightly less, protein every meal;
+  // gain muscle = eat more; lean muscle (healthy waist) = eat just a little more.
   var SP_GOALS = [
-    { key: "lose-dr", goal: "Lose fat",            when: "Your waist is high for your height",                      what: "Lose fat, and see a doctor before you start" },
-    { key: "lose",    goal: "Lose fat",            when: "Your waist is above the healthy range",                   what: "Lose fat: lift and eat a little less" },
-    { key: "recomp",  goal: "Recomposition",       when: "Your waist is just above healthy and you are new to lifting", what: "Recomposition: lose a little fat and build muscle together" },
-    { key: "light",   goal: "Gain muscle",         when: "You are light for your height",                           what: "Gain muscle: lift and eat a little more" },
-    { key: "gain",    goal: "Gain muscle",         when: "Your waist is slim for your height",                      what: "Gain muscle: lift and eat a little more" },
-    { key: "fit",     goal: "Get fit and strong",  when: "Your waist is in the healthy range",                      what: "Get fit and strong: build muscle, keep your weight" }
+    { key: "lose-dr", goal: "Lose fat",          when: "Your waist is high for your height", rate: [-1, -0.5],
+      line: "Lift and eat a little less.",
+      tip: "3 lifting days are enough while you lose fat. Walk on the other days.",
+      means: "Eat a little less and keep lifting, so the weight you lose is fat, not muscle. See a doctor before you start." },
+    { key: "lose",    goal: "Lose fat",          when: "Your waist is above the healthy range", rate: [-1, -0.5],
+      line: "Lift and eat a little less.",
+      tip: "3 lifting days are enough while you lose fat. Walk on the other days.",
+      means: "Eat a little less and keep lifting, so the weight you lose is fat, not muscle." },
+    { key: "recomp",  goal: "Recomposition",     when: "Your waist is just above healthy and you are new to lifting", rate: null,
+      line: "Lift and eat slightly less than now, with protein at every meal.",
+      tip: "Your waist goes down while your weight stays about the same. Trust the tape, not just the scale.",
+      means: "Lose fat and build muscle at the same time. This works best when you are new to lifting." },
+    { key: "light",   goal: "Gain muscle",       when: "You are light for your height", rate: [0.5, 0.75],
+      line: "Lift and eat a bit more than now.",
+      tip: "Add one extra meal or snack a day, with protein in it.",
+      means: "Eat a bit more and lift, so the extra weight goes on as muscle." },
+    { key: "gain",    goal: "Gain muscle",       when: "Your waist is slim for your height", rate: [0.5, 0.75],
+      line: "Lift and eat a bit more than now.",
+      tip: "Add one extra meal or snack a day, with protein in it.",
+      means: "Eat a bit more and lift, so the extra weight goes on as muscle." },
+    { key: "fit",     goal: "Build lean muscle", when: "Your waist is already in the healthy range", rate: [0.25, 0.5],
+      line: "Lift and eat just a little more than now.",
+      tip: "Gain slowly, so it stays muscle and not fat.",
+      means: "Your waist is already healthy, so no diet and no bulk. Add muscle slowly and stay lean." }
   ];
   window.SYK.goals = SP_GOALS;
   // Fewest days a week for best results, by experience
@@ -239,18 +260,21 @@ function rebuildNow(today) {
         " needs at least " + best + " days a week. Add a day as soon as your week allows.";
       bestNote = bestNote.charAt(0).toUpperCase() + bestNote.slice(1);
     } else if (!note) {
-      bestNote = start === best ? "That is the right number for best results at your level." : "Keep at least 2 full rest days a week.";
+      bestNote = start > best ? "Keep at least 2 full rest days a week." : "";
     }
 
-    var line;
-    if (key === "lose" || key === "lose-dr") line = "Lift " + start + " days a week and eat a little less.";
-    else if (key === "recomp") line = "Lift " + start + " days a week, eat about the same, protein at every meal. Your waist goes down while your muscle goes up.";
-    else if (key === "light" || key === "gain") line = "Lift and eat a little more.";
-    else line = "Build muscle and keep your weight about the same.";
-
+    var line = g.line;
+    var r1 = function (n) { return (Math.round(n * 10) / 10).toString(); };
+    var expect;
+    if (!g.rate) expect = "Weight about the same, waist 1 to 2 cm smaller";
+    else {
+      var lo = i.w * Math.abs(g.rate[0]) / 100 * 4.3, hi = i.w * Math.abs(g.rate[1]) / 100 * 4.3;
+      var a1 = Math.min(lo, hi), b1 = Math.max(lo, hi);
+      expect = (g.rate[0] < 0 ? "Down " : "Up ") + r1(a1) + " to " + r1(b1) + " kg";
+    }
     var conds = (i.conds || []).filter(function (c) { return SP_COND[c]; });
     return {
-      goal: g.goal, key: key, why: g.when, line: line,
+      goal: g.goal, key: key, why: g.when, line: line, tip: ((key === "lose" || key === "lose-dr") && start > 3) ? "More lifting days are fine, but 3 are enough while you lose fat. Walking on the other days helps too." : g.tip, expect: expect,
       days: { list: SP_DAY_LISTS[start], count: start, note: note, best: best, bestNote: bestNote },
       doctor: doctor, doctorRatio: doctorRatio, doctorHealth: !!i.health, conds: conds
     };
@@ -313,6 +337,7 @@ function rebuildNow(today) {
       var row = function (k, v) { var d = el("div"); d.appendChild(el("dt", null, k)); d.appendChild(el("dd", null, v)); dl.appendChild(d); };
       row("Days", p.days.list);
       row("Best results", "At least " + p.days.best + " days a week");
+      row("By day 30", p.expect);
       row("Day 1", num(s.w) + " kg, waist " + num(s.waist) + " cm");
       if (p.doctor) row("Before day 1", "See a doctor");
       row("Re-check on", nice(due));
@@ -349,15 +374,17 @@ function rebuildNow(today) {
       wrap.appendChild(card(s));
       if (p.days.note) wrap.appendChild(el("p", "sp-note", p.days.note));
       if (p.days.bestNote) wrap.appendChild(el("p", "sp-note sp-note--best", p.days.bestNote));
+      wrap.appendChild(el("p", "sp-note sp-note--best", p.tip));
 
       // Goal finder: only their own result, in plain words
       var gf = el("div", "sp-finder");
       gf.appendChild(el("h3", null, "How we found your goal"));
-      gf.appendChild(el("p", "sp-note", "We compared your waist to your height. It is the best simple sign of where to start."));
+      gf.appendChild(el("p", "sp-note", "We used all three numbers: your waist compared to your height, and your weight compared to your height. Together they are the best simple sign of where to start."));
       var mine = SP_GOALS.filter(function (x) { return x.key === p.key; })[0];
       var box = el("div", "sp-finder__mine");
       box.appendChild(el("span", "sp-finder__when", mine.when + (p.key === "light" ? "." : ".")));
-      box.appendChild(el("span", "sp-finder__what", "So your goal is " + p.goal.toLowerCase() + "."));
+      box.appendChild(el("span", "sp-finder__what", "Your goal: " + p.goal));
+      box.appendChild(el("span", "sp-finder__means", mine.means));
       gf.appendChild(box);
       wrap.appendChild(gf);
       wrap.appendChild(el("p", "sp-note", "Screenshot this card to keep it. It is saved on this phone only."));
